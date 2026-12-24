@@ -164,14 +164,12 @@ func (p *Parser) parseActionBundles(
 		if len(bundleData.SignedActions) == 0 || bytes.Equal(bytes.TrimSpace(bundleData.SignedActions), []byte("null")) {
 			return 0, parseError("bundle", "missing_signed_actions", fmt.Errorf("bundle %d", bundleIndex))
 		}
+		// Go also matches JSON fields case-insensitively. Bind both keys
+		// explicitly so uppercase A can never be interpreted as the action.
 		var signedActions []struct {
-			Action struct {
-				Type     string          `json:"type"`
-				Orders   json.RawMessage `json:"orders,omitempty"`
-				Cancels  json.RawMessage `json:"cancels,omitempty"`
-				Modifies json.RawMessage `json:"modifies,omitempty"`
-				Payload  json.RawMessage `json:"payload,omitempty"`
-			} `json:"action"`
+			Action  json.RawMessage `json:"action"`
+			Compact json.RawMessage `json:"a"`
+			Auth    json.RawMessage `json:"A"`
 		}
 		if err := json.Unmarshal(bundleData.SignedActions, &signedActions); err != nil {
 			return 0, parseError("bundle", "invalid_signed_actions", fmt.Errorf("bundle %d: %w", bundleIndex, err))
@@ -181,7 +179,26 @@ func (p *Parser) parseActionBundles(
 		}
 
 		for actionIndex, signed := range signedActions {
-			rawType := signed.Action.Type
+			raw := signed.Action
+			if signed.Compact != nil {
+				if raw != nil || len(signed.Auth) == 0 || signed.Auth[0] != '{' {
+					return 0, parseError("bundle", "invalid_signed_actions", fmt.Errorf("bundle %d action %d", bundleIndex, actionIndex))
+				}
+				raw = signed.Compact
+			}
+			var action struct {
+				Type     string          `json:"type"`
+				Orders   json.RawMessage `json:"orders,omitempty"`
+				Cancels  json.RawMessage `json:"cancels,omitempty"`
+				Modifies json.RawMessage `json:"modifies,omitempty"`
+				Payload  json.RawMessage `json:"payload,omitempty"`
+			}
+			if raw != nil {
+				if err := json.Unmarshal(raw, &action); err != nil {
+					return 0, parseError("bundle", "invalid_signed_actions", fmt.Errorf("bundle %d action %d: %w", bundleIndex, actionIndex, err))
+				}
+			}
+			rawType := action.Type
 			if rawType == "" {
 				return 0, parseError("action", "missing_type", fmt.Errorf("bundle %d action %d", bundleIndex, actionIndex))
 			}
@@ -189,7 +206,7 @@ func (p *Parser) parseActionBundles(
 			if !known {
 				parserEvents["unknown_action"]++
 			}
-			operationCount, err := replicaOperationCount(actionType, signed.Action.Orders, signed.Action.Cancels, signed.Action.Modifies)
+			operationCount, err := replicaOperationCount(actionType, action.Orders, action.Cancels, action.Modifies)
 			if err != nil {
 				return 0, fmt.Errorf("bundle %d action %d: %w", bundleIndex, actionIndex, err)
 			}
@@ -199,7 +216,7 @@ func (p *Parser) parseActionBundles(
 			*totalOperations += operationCount
 
 			if actionType == "multiSig" {
-				category, reason := parseMultiSigInnerCategory(signed.Action.Payload)
+				category, reason := parseMultiSigInnerCategory(action.Payload)
 				multiSigInner[category]++
 				if reason != "" {
 					parserEvents[reason]++

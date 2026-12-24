@@ -5,6 +5,13 @@ results in CI or internal records. See docs/releasing.md. -->
 
 ## [Unreleased]
 
+## [v4.1.19] - 2026-12-24
+
+### Fixed
+
+- Restore replica metrics for blocks with compact signed actions.
+- Update Go to 1.26.12 and `golang.org/x/net` to v0.64.0 for [GO-2026-7052](https://pkg.go.dev/vuln/GO-2026-7052).
+
 ## [v4.1.18] - 2026-11-19
 
 ### Fixed
