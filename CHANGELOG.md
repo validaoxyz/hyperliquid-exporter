@@ -5,6 +5,12 @@ results in CI or internal records. See docs/releasing.md. -->
 
 ## [Unreleased]
 
+## [v4.1.20] - 2026-12-26
+
+### Fixed
+
+- Classify three testnet actions as `settings`.
+
 ## [v4.1.19] - 2026-12-24
 
 ### Fixed

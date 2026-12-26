@@ -20,11 +20,12 @@ var known = map[string]struct{}{
 	"VoteEthFinalizedWithdrawalAction": {}, "voteAppHash": {}, "voteAbciDigest": {}, "withdraw3": {},
 
 	// Current/retained replica_cmds vocabulary.
-	"activateOutcomeDeployer": {}, "authorizeAqav2Role": {}, "CSignerAction": {},
+	"activateOutcomeDeployer": {}, "approveAgentAndIp": {}, "authorizeAqav2Role": {}, "CSignerAction": {},
 	"CValidatorAction": {}, "cUserModify": {}, "setAuthState": {}, "deployerSendToEvmForFrozenUser": {}, "gossipPriorityBid": {},
 	"govPropose": {}, "govVote": {},
 	"hip3LiquidatorTransfer": {}, "l1ValidatorVoteBridgeDeposit": {}, "liquidate": {},
-	"outcomeDeploy": {}, "reassessFees": {}, "stakingLinkDisableTradingUser": {}, "startFeeTrial": {},
+	"outcomeDeploy": {}, "reassessFees": {}, "setAgentApprovedIp": {}, "setBroadcasterValidator": {},
+	"stakingLinkDisableTradingUser": {}, "startFeeTrial": {},
 	"userOutcome": {}, "userPortfolioMargin": {}, "validatorL1Status": {}, "validatorL1Stream": {},
 	"validatorL1UpdateReferenceOracle": {}, "validatorL1Vote": {}, "voteL1Hash": {},
 
@@ -61,7 +62,8 @@ func Category(action string) string {
 		"topUpIsolatedOnlyMargin", "convertToMultiSigUser", "multiSig",
 		"agentEnableDexAbstraction", "agentSetAbstraction", "userSetAbstraction",
 		"userDexAbstraction", "authorizeAqav2Role", "stakingLinkDisableTradingUser",
-		"userPortfolioMargin", "cUserModify", "setAuthState":
+		"userPortfolioMargin", "cUserModify", "setAuthState",
+		"approveAgentAndIp", "setAgentApprovedIp", "setBroadcasterValidator":
 		return "settings"
 	case "tokenDelegate", "voteAppHash", "VoteEthDepositAction",
 		"VoteEthFinalizedWithdrawalAction", "VoteGlobalAction", "SetGlobalAction",
